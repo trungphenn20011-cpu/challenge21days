@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán Tự Động Sepay</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            color: #fff;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+        }
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        #qrSection {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        #qrCode {
+            width: 250px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <h2 style="text-align: center; margin-bottom: 20px;">Thanh Toán Đơn Hàng</h2>
+        
+        <div id="checkoutForm">
+            <div class="form-group">
+                <label>Họ và Tên</label>
+                <input type="text" id="customerName" placeholder="Nhập tên của bạn" required>
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="text" id="customerPhone" placeholder="Nhập số điện thoại" required>
+            </div>
+            <div class="form-group">
+                <label>Sản phẩm/Dịch vụ</label>
+                <select id="productSelect">
+                    <option value="2000">Test Thanh Toán Sepay (2.000đ)</option>
+                    <option value="69000">Nộp phạt trễ Deadline (69.000đ)</option>
+                </select>
+            </div>
+            <button class="checkout-btn" onclick="generateQR()">Tiến Hành Thanh Toán</button>
+        </div>
+
+        <div id="qrSection">
+            <h3 style="color: var(--success); margin-bottom: 10px;">Quét QR để thanh toán</h3>
+            <img id="qrCode" src="" alt="Mã QR Thanh Toán">
+            <p style="font-size: 14px; color: var(--text-muted);">Hệ thống sẽ tự động xác nhận sau khi nhận được tiền.</p>
+            <div style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px;">
+                <p><strong>Nội dung CK:</strong> <span id="paymentCode"></span></p>
+                <p><strong>Số tiền:</strong> <span id="paymentAmount"></span>đ</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateQR() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const amount = document.getElementById('productSelect').value;
+
+            if (!name || !phone) {
+                alert("Vui lòng nhập đầy đủ thông tin!");
+                return;
+            }
+
+            // Tạo mã đơn hàng ngẫu nhiên (sẽ map với database ở Bước 3)
+            const orderId = "DH" + Math.floor(Math.random() * 10000);
+            
+            // THAY ĐỔI THÔNG TIN NGÂN HÀNG CỦA BẠN TẠI ĐÂY
+            // Ví dụ: Ngân hàng MB, STK: 0819497830
+            const bankName = "MBBank"; 
+            const bankAccount = "0819497830"; 
+
+            // Cú pháp tạo QR của Sepay
+            const sepayQrUrl = `https://qr.sepay.vn/img?bank=${bankName}&acc=${bankAccount}&amount=${amount}&des=${orderId}`;
+
+            // Hiển thị QR
+            document.getElementById('qrCode').src = sepayQrUrl;
+            document.getElementById('paymentCode').innerText = orderId;
+            document.getElementById('paymentAmount').innerText = Number(amount).toLocaleString('vi-VN');
+            
+            document.getElementById('checkoutForm').style.display = 'none';
+            document.getElementById('qrSection').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

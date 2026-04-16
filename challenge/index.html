@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Challenge 21 Day — Challenge</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- OVERLAY BẮT BUỘC ĐĂNG NHẬP GMAIL -->
+<div id="authOverlay" class="penalty-overlay">
+    <div class="penalty-modal">
+        <h2 style="margin-top:0;">Bước vào Kỷ Luật</h2>
+        <p>Hệ thống yêu cầu phải đăng nhập tài khoản Gmail chính chủ để ghi nhận báo cáo và duyệt bài.</p>
+        <button id="googleLoginBtn" class="btn-primary" style="background:#ea4335; margin-top:15px; border:none; display:flex; align-items:center; justify-content:center; gap:10px; width:100%;">
+            <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Đăng nhập bằng Google
+        </button>
+    </div>
+</div>
+
+<!-- OVERLAY NỘP PHẠT GIAN LẬN/TRỄ -->
+<div id="penaltyOverlay" class="penalty-overlay hidden">
+    <div class="penalty-modal">
+        <h2 style="color:var(--danger); margin-top:0;">🛑 Khóa Hệ Thống</h2>
+        <p id="penaltyMessage" style="margin-bottom: 20px;"></p>
+        <div class="qr-container">
+            <img id="penaltyQR" src="" alt="Mã QR Chuyển Khoản" style="width:200px; border-radius: 12px; margin-bottom: 15px;">
+        </div>
+        <p style="font-size: 14px; color: var(--text-muted);">Sử dụng App Ngân hàng quét thẻ để tự động mở khóa.</p>
+        <div class="penalty-actions">
+            <button class="btn-primary" style="width:100%; opacity:0.8; cursor:not-allowed;">🔄 Đang đợi chuyển khoản...</button>
+        </div>
+        <button class="btn-ghost" style="margin-top:15px; width:100%;" onclick="begForUnlock()">🙏 (ADMIN) Chọn Duyệt Tay Ân Xá</button>
+    </div>
+</div>
+
+<div class="layout">
+    <nav class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">M</div>
+            <span>To Win Mastery</span>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">CỘNG ĐỒNG</div>
+            <a href="#" class="nav-item">Feed</a>
+            <a href="#" class="nav-item">Cot</a>
+            <a href="#" class="nav-item">Tin-Hieu</a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">HỌC TẬP</div>
+            <a href="#" class="nav-item active">Challenge</a>
+            <a href="#" class="nav-item">Leaderboard</a>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar" id="userAvatar">?</div>
+            <div class="user-info">
+                <div class="name" id="userNameDisplay">Khách</div>
+                <div class="role">Học viên <span style="cursor:pointer; color:red; font-size:12px; margin-left:5px;" onclick="window.logout()">[Đăng xuất]</span></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1>Challenge To Win Mastery</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn-ghost" id="adminToggleBtn">🛡️ Chấm Bài Toàn Bộ</button>
+                <button class="btn-ghost" onclick="hardReset()">🔄 Đặt lại rác máy</button>
+            </div>
+        </header>
+
+        <br>
+        
+        <div class="challenge-header">
+            <div class="challenge-title-row">
+                <h2>Challenge To Win Mastery</h2>
+                <span class="badge">Mastery</span>
+                <span class="badge-private">Private</span>
+            </div>
+            <div class="challenge-subtitle">
+                <div class="eyebrow">MỤC TIÊU</div>
+                <div class="target-title">Kỷ luật thép để trở thành Master</div>
+            </div>
+            <p class="challenge-desc">21 ngày thực chiến để xây dựng thói quen. Phải nộp bài trong vòng 24h kể từ khi nhiệm vụ được mở. Nộp trễ phạt 69k, trễ quá 3 tiếng phạt 89k. Không nộp tiền = Khóa chặn!</p>
+            <div class="status-badge hidden" id="statusBadge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Đang tham gia - Ngày 1/21 - Còn 21 ngày</div>
+            <button id="joinButton" class="btn-primary" style="margin-top: 15px;">Tham Gia Thử Thách Ngay Tuần Này</button>
+        </div>
+
+        <!-- MÀN HÌNH ADMIN CHẤM BÀI CHUYÊN NGHIỆP TÁCH BIỆT -->
+        <div id="adminPanelArea" class="admin-dashboard-overlay hidden">
+            <div class="admin-dashboard-container">
+                <div class="admin-sidebar">
+                    <div class="admin-dash-header">
+                        <h2>🛡️ TRẠM KIỂM DUYỆT</h2>
+                        <button class="btn-ghost" style="padding: 5px 10px;" onclick="window.toggleAdminMode()">Đóng x</button>
+                    </div>
+                    <div id="adminStudentsList" class="admin-student-list">
+                        <p style="padding: 20px; color:var(--text-muted);">🔄 Đang kéo dữ liệu...</p>
+                    </div>
+                </div>
+                <div class="admin-main">
+                    <div id="adminStudentDetail" class="admin-student-detail">
+                        <div style="display:flex; height:100%; align-items:center; justify-content:center; color:var(--text-muted); font-size:18px;">
+                            👈 Chọn một học viên bên trái để bắt đầu chấm bài
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="task-list">
+            <div class="task-list-header">
+                <h3>Nhiệm vụ hàng ngày</h3>
+                <span class="progress-text" id="progressText">0/21 hoàn thành</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+
+            <!-- Mẫu Task HTML -->
+            <div class="task-item locked" id="task-day-1">
+                <div class="task-summary" onclick="toggleTask(this)">
+                    <div class="task-summary-left">
+                        <svg class="lock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span class="task-badge locked-badge">Ngày 1</span>
+                        <span class="task-status-text locked-text">Khóa chặn</span>
+                        <h4 class="task-title">Tham gia Meeting Kick Off hoặc xem lại recording</h4>
+                    </div>
+                </div>
+                <div class="task-details">
+                    <p class="timer hidden" id="timer-day-1"></p>
+                    <div class="task-sop">
+                        <div class="sop-header">
+                            <span class="sop-icon">☰</span>
+                            <strong>SOP — Hướng dẫn</strong>
+                        </div>
+                        <ul class="sop-list">
+                            <li>Đăng ký tài khoản Claude tại claude.ai</li>
+                            <li>Cài đặt các tool: VS Code, Claude Desktop, Antigravity (search google từ khoá Antigravity)</li>
+                            <li>Đăng nhập và kiểm tra tất cả tool hoạt động</li>
+                            <li>Chụp ảnh bằng chứng và nộp bài</li>
+                        </ul>
+                    </div>
+                    <div class="task-actions">
+                        <textarea class="task-input" placeholder="Dán Link Google Drive (Ảnh/Tài liệu báo cáo) vào đây..." rows="2"></textarea>
+                        <button class="btn-submit" disabled onclick="submitTask(this, 1)">Nộp bài</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="task-item locked" id="task-day-2">
+                <div class="task-summary" onclick="toggleTask(this)">
+                    <div class="task-summary-left">
+                        <svg class="lock-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span class="task-badge locked-badge">Ngày 2</span>
+                        <span class="task-status-text locked-text">Khóa chặn</span>
+                        <h4 class="task-title">Làm một cái Landing Page đơn giản</h4>
+                    </div>
+                </div>
+                <div class="task-details">
+                    <p class="timer hidden" id="timer-day-2"></p>
+                    <div class="task-sop">
+                        <p style="margin-bottom: 20px; color: #f8fafc; line-height: 1.6;">
+                            Bạn không biết gì cả, nhưng bạn dùng Antigravity để bắt AI giúp bạn làm điều đó, hỏi nó mọi câu hỏi, miễn sao bạn tạo ra một landing page đầy đủ thông tin. Muốn phong cách gì thì chụp màn hình dán vào và nói là muốn làm theo phong cách đó. Khi Anti làm xong, hãy kêu nó tạo đường link truy cập. Có cái link truy cập thì đem ném lên group telegram xem những người khác có truy cập được không.
+                        </p>
+                        <div class="sop-header">
+                            <span class="sop-icon">☰</span>
+                            <strong>SOP CHI TIẾT: Tự làm Landing Page bằng Antigravity AI (Dành cho Newbie)</strong>
+                        </div>
+                        <p style="color: #cbd5e1; font-style: italic; margin-bottom: 15px;">Tư duy cốt lõi (AI-First): Bạn là "Ông chủ/Người kiểm duyệt". AI là "Nhân viên thực thi". Đừng tự làm, hãy ra lệnh rõ ràng và bắt AI sửa đến khi ưng ý.</p>
+                        
+                        <div style="color: #cbd5e1; font-size: 14px; line-height: 1.6;">
+                            <strong style="color: #93c5fd; font-size: 15px;">Bước 1: Cung cấp bối cảnh và Tóm tắt nội dung (Context & Copywriting)</strong><br>
+                            Người mới thường không biết Landing Page cần những phần gì. Thay vì tự nghĩ, hãy copy nguyên câu lệnh sau dán vào Antigravity:<br>
+                            <div style="background: rgba(0,0,0,0.2); padding: 10px; border-left: 3px solid #3b82f6; margin: 10px 0;">
+                                <em>"Tôi không biết gì về làm web và marketing. Tôi đang muốn tạo một Landing Page để giới thiệu/bán: [Điền tên sản phẩm/dịch vụ của bạn vào đây]. Hãy đóng vai một chuyên gia tạo Landing Page, viết cho tôi toàn bộ nội dung từ trên xuống dưới, bao gồm: Tiêu đề thu hút, Vấn đề khách hàng đang gặp phải, Giải pháp của tôi, Lợi ích, và Nút kêu gọi hành động (Call to Action)."</em>
+                            </div>
+                            <span style="color:#fbbf24;">Hành động:</span> Chờ AI viết xong nội dung. Đọc lướt qua xem có hợp lý không. Nếu chỗ nào chưa hay, hãy yêu cầu: "Viết lại phần Tiêu đề cho ngắn gọn và giật gân hơn."<br><br>
+
+                            <strong style="color: #93c5fd; font-size: 15px;">Bước 2: Sao chép thiết kế (Visual Prompting)</strong><br>
+                            Đừng mô tả bằng lời ("tôi muốn trang web trông hiện đại"), AI sẽ không hiểu đúng ý. Hãy dùng hình ảnh.<br>
+                            - <span style="color:#fbbf24;">Hành động 1:</span> Lên Google, Pinterest, hoặc vào các trang web đối thủ. Tìm một trang web bạn thấy đẹp mắt.<br>
+                            - <span style="color:#fbbf24;">Hành động 2:</span> Chụp ảnh màn hình toàn bộ giao diện đó.<br>
+                            - <span style="color:#fbbf24;">Hành động 3:</span> Tải bức ảnh đó lên khung chat của Antigravity AI và gõ:<br>
+                            <div style="background: rgba(0,0,0,0.2); padding: 10px; border-left: 3px solid #3b82f6; margin: 10px 0;">
+                                <em>"Đây là phong cách thiết kế mà tôi muốn. Hãy tạo giao diện Landing Page dựa trên thiết kế, màu sắc và bố cục của bức ảnh này. Sử dụng phần nội dung chữ mà bạn vừa viết cho tôi ở Bước 1 để đắp vào giao diện."</em>
+                            </div><br>
+
+                            <strong style="color: #93c5fd; font-size: 15px;">Bước 3: Tinh chỉnh và Sửa lỗi (Refinement)</strong><br>
+                            AI hiếm khi làm hoàn hảo 100% trong lần đầu tiên. Bạn cần kiểm tra và bắt nó sửa. Nhìn vào kết quả AI vừa tạo và đưa ra yêu cầu cụ thể. Ví dụ:<br>
+                            - "Đổi màu cái nút bấm thành màu đỏ tươi nhé."<br>
+                            - "Phần chữ ở mục Giới thiệu đang bị to quá, làm nhỏ lại một chút."<br>
+                            - "Thêm cho tôi một bức ảnh minh họa hình [con mèo/cái máy tính] vào góc phải."<br><br>
+
+                            <strong style="color: #93c5fd; font-size: 15px;">Bước 4: Yêu cầu xuất bản (Deployment)</strong><br>
+                            Khi đã ưng ý với giao diện trên màn hình, bạn cần một đường link để gửi cho người khác.<br>
+                            <span style="color:#fbbf24;">Hành động:</span> Gõ câu lệnh yêu cầu AI đưa web lên mạng (Live).<br>
+                            <div style="background: rgba(0,0,0,0.2); padding: 10px; border-left: 3px solid #3b82f6; margin: 10px 0;">
+                                <em>"Mọi thứ trông rất ổn rồi. Bây giờ hãy xuất bản (deploy/publish) Landing Page này thành một trang web thực tế và cấp cho tôi một đường link (URL) để người khác có thể truy cập vào xem."</em>
+                            </div><br>
+
+                            <strong style="color: #93c5fd; font-size: 15px;">Bước 5: Kiểm thử thực tế (Testing)</strong><br>
+                            AI có thể tạo ra link ảo hoặc web bị lỗi hiển thị. Bạn phải nhờ người thật kiểm tra.<br>
+                            - <span style="color:#fbbf24;">Hành động 1:</span> Copy cái link AI vừa cho.<br>
+                            - <span style="color:#fbbf24;">Hành động 2:</span> Ném vào group Telegram/Zalo của bạn kèm tin nhắn: "Mọi người ơi, click thử link này xem có vào được web không và giao diện trên điện thoại nhìn có bị lệch không nhé!"<br>
+                            - <span style="color:#fbbf24;">Hành động 3:</span> Nếu có người báo lỗi ("chữ bị vỡ", "không load được ảnh"), quay lại Antigravity, báo lỗi đó và bắt nó sửa.
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <textarea class="task-input" placeholder="Dán Link Google Drive (Ảnh/Tài liệu báo cáo) vào đây..." rows="2"></textarea>
+                        <button class="btn-submit" disabled onclick="submitTask(this, 2)">Nộp bài</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Generate the rest statically using JS to save boilerplate -->
+            <div id="dynamic-tasks-container"></div>
+        </div>
+    </main>
+</div>
+
+<!-- Đã nhúng dạng MODULE để tương thích Firebase V9 -->
+<script type="module" src="script.js"></script>
+</body>
+</html>
